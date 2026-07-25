@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AeroWrite // AI Humanizer & Detector Suite</title>
+  <link rel="stylesheet" href="/index.css">
+</head>
+<body>
+
+  <header>
+    <div class="nav-container">
+      <div class="logo">
+        ⚡ AeroWrite <span>// AI Suite</span>
+      </div>
+      <nav class="nav-tabs">
+        <button id="tab-humanizer" class="tab-btn active">Humanizer Workspace</button>
+        <button id="tab-tester" class="tab-btn">AI Detector Tester</button>
+      </nav>
+      <div class="helper-card">
+        Bypassing AI Detectors via <strong>Perplexity</strong> &amp; <strong>Burstiness</strong> optimization.
+      </div>
+    </div>
+  </header>
+
+  <!-- Humanizer View -->
+  <main id="view-humanizer">
+    <div class="workspace-container">
+      
+      <!-- Configurations Toolbar -->
+      <section class="toolbar-card">
+        <div class="setting-group">
+          <label for="mode-select">Rewriting Mode</label>
+          <select id="mode-select" class="select-custom">
+            <option value="balanced">Balanced Humanizer</option>
+            <option value="casual">Casual & Conversational</option>
+            <option value="academic">Academic Restructuring</option>
+          </select>
+        </div>
+
+        <div class="setting-group">
+          <label for="intensity-slider">Entropy Intensity</label>
+          <div class="slider-container">
+            <input type="range" id="intensity-slider" class="slider-custom" min="1" max="3" value="2" step="1">
+            <span id="intensity-label" style="font-size: 0.85rem; font-weight: 500; min-width: 50px;">Balanced</span>
+          </div>
+        </div>
+
+        <button id="humanize-btn" class="btn-primary">
+          <span>Humanize Text</span> ⚡
+        </button>
+      </section>
+
+      <!-- Compare Grid -->
+      <section class="compare-grid">
+        <!-- Input Panel -->
+        <div class="pane">
+          <div class="pane-header">
+            <div class="pane-title">🤖 AI-Generated Text</div>
+            <div style="display: flex; gap: 0.5rem; align-items: center;">
+              <button id="paste-input-btn" class="action-btn">📋 Paste</button>
+              <div class="pane-badge">Source</div>
+            </div>
+          </div>
+          <div class="pane-content">
+            <textarea id="ai-input" class="editor-textarea" placeholder="Paste your AI-generated text here..."></textarea>
+          </div>
+          <div class="character-count" id="input-char-count">0 characters | 0 words | 0 sentences</div>
+        </div>
+
+        <!-- Output Panel -->
+        <div class="pane">
+          <div class="pane-header">
+            <div class="pane-title">✨ Humanized Output</div>
+            <div style="display: flex; gap: 0.5rem; align-items: center;">
+              <button id="copy-output-btn" class="action-btn">✂️ Copy</button>
+              <div id="output-badge" class="pane-badge active-mode">Optimized</div>
+            </div>
+          </div>
+          <div class="pane-content" style="position: relative;">
+            <div id="rendered-output" class="rendered-diff">Your humanized text will appear here. Replaced words will be interactive.</div>
+            
+            <!-- Synonym Tooltip -->
+            <div id="synonym-tooltip" class="synonym-tooltip">
+              <div class="synonym-tooltip-header">Synonyms</div>
+              <div id="synonym-list" class="synonym-list"></div>
+            </div>
+          </div>
+          <div class="character-count" id="output-char-count">0 characters | 0 words | 0 sentences</div>
+        </div>
+      </section>
+
+    </div>
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="card">
+        <div class="card-title">📊 Analytics Dashboard</div>
+        
+        <div class="gauges-container">
+          <!-- AI Prob -->
+          <div class="gauge-wrapper">
+            <div class="gauge">
+              <svg>
+                <circle class="gauge-bg" cx="40" cy="40" r="36"></circle>
+                <circle id="ai-gauge" class="gauge-value" cx="40" cy="40" r="36" style="stroke: var(--color-success);"></circle>
+              </svg>
+              <div class="gauge-text" id="ai-gauge-text">0%</div>
+            </div>
+            <div class="gauge-info">
+              <div class="gauge-label">AI Probability</div>
+              <div class="gauge-desc">Target: &lt; 10%</div>
+            </div>
+          </div>
+
+          <!-- Perp -->
+          <div class="gauge-wrapper">
+            <div class="gauge">
+              <svg>
+                <circle class="gauge-bg" cx="40" cy="40" r="36"></circle>
+                <circle id="perplexity-gauge" class="gauge-value" cx="40" cy="40" r="36" style="stroke: var(--accent-secondary);"></circle>
+              </svg>
+              <div class="gauge-text" id="perplexity-gauge-text">0%</div>
+            </div>
+            <div class="gauge-info">
+              <div class="gauge-label">Perplexity Score</div>
+              <div class="gauge-desc">Vocabulary entropy</div>
+            </div>
+          </div>
+
+          <!-- Burstiness -->
+          <div class="gauge-wrapper">
+            <div class="gauge">
+              <svg>
+                <circle class="gauge-bg" cx="40" cy="40" r="36"></circle>
+                <circle id="burstiness-gauge" class="gauge-value" cx="40" cy="40" r="36" style="stroke: var(--accent-primary);"></circle>
+              </svg>
+              <div class="gauge-text" id="burstiness-gauge-text">0%</div>
+            </div>
+            <div class="gauge-info">
+              <div class="gauge-label">Burstiness Score</div>
+              <div class="gauge-desc">Sentence variations</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Word Counter Statistics -->
+      <div class="card">
+        <div class="card-title">📝 Text Statistics</div>
+        <div style="display: flex; flex-direction: column; gap: 0.5rem; font-size: 0.85rem;">
+          <div style="display: flex; justify-content: space-between;">
+            <span style="color: var(--text-secondary);">Avg. Sentence Length:</span>
+            <strong id="stat-avg-len">0 words</strong>
+          </div>
+          <div style="display: flex; justify-content: space-between;">
+            <span style="color: var(--text-secondary);">AI Length Pattern Match:</span>
+            <strong id="stat-pattern-match">0%</strong>
+          </div>
+        </div>
+      </div>
+
+      <!-- Optimization Suggester Card -->
+      <div class="card">
+        <div class="card-title">💡 AI Optimization Suggester</div>
+        <p style="font-size: 0.75rem; color: var(--text-secondary); margin-bottom: 0.75rem;">
+          Highlights sentences that look highly predictable and provides replacement advice.
+        </p>
+        <div id="humanizer-suggestions" style="font-size: 0.8rem; color: var(--text-secondary); max-height: 250px; overflow-y: auto; display: flex; flex-direction: column; gap: 0.75rem;">
+          Enter text to view suggestions.
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">🗺️ Sentence Flow Map</div>
+        <p style="font-size: 0.75rem; color: var(--text-secondary); margin-bottom: 0.75rem;">
+          Distribution of sentence structures.
+        </p>
+        <div class="burstiness-map" id="flow-map"></div>
+      </div>
+    </aside>
+  </main>
+
+  <!-- Tester View -->
+  <main id="view-tester" style="display: none;">
+    <div class="workspace-container">
+      <div class="pane" style="height: 380px;">
+        <div class="pane-header">
+          <div class="pane-title">🔍 Scan Text for AI Footprints</div>
+          <div style="display: flex; gap: 0.5rem; align-items: center;">
+            <button id="paste-tester-btn" class="action-btn">📋 Paste</button>
+            <button id="scan-btn" class="btn-primary" style="margin: 0; padding: 0.5rem 1.2rem; font-size: 0.85rem;">Scan Text 🔎</button>
+          </div>
+        </div>
+        <div class="pane-content">
+          <textarea id="tester-input" class="editor-textarea" placeholder="Paste text to run AI detection check..."></textarea>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top: 1.5rem;">
+        <div class="card-title">🔬 Sentence-by-Sentence Diagnostic Scanner</div>
+        <p style="font-size: 0.8rem; color: var(--text-secondary); margin-bottom: 1rem;">
+          Highlighted sentences represent estimated AI footprints.
+        </p>
+        <div id="tester-highlighted-output" class="rendered-diff" style="min-height: 150px; background: var(--bg-tertiary); border-radius: var(--radius-md); padding: 1.5rem;">
+          No scan run yet.
+        </div>
+      </div>
+    </div>
+
+    <aside class="sidebar">
+      <div class="card">
+        <div class="card-title">📊 Verdict & Analytics</div>
+        <div style="display: flex; flex-direction: column; gap: 1.25rem;">
+          <div style="text-align: center; padding: 1.5rem; background: var(--bg-tertiary); border-radius: var(--radius-md); border: 1px solid var(--border-color);">
+            <div style="font-size: 0.75rem; font-weight: 600; text-transform: uppercase; color: var(--text-secondary); margin-bottom: 0.5rem;">Verdict</div>
+            <div id="tester-verdict" style="font-size: 1.6rem; font-family: var(--font-heading); font-weight: 800; color: var(--text-secondary);">SCAN REQUIRED</div>
+          </div>
+
+          <div style="display: flex; flex-direction: column; gap: 0.75rem;">
+            <div style="display: flex; justify-content: space-between; font-size: 0.85rem;">
+              <span style="color: var(--text-secondary);">AI Score:</span>
+              <strong id="tester-score-ai">0%</strong>
+            </div>
+            <div style="display: flex; justify-content: space-between; font-size: 0.85rem;">
+              <span style="color: var(--text-secondary);">Perplexity:</span>
+              <strong id="tester-score-perp">0%</strong>
+            </div>
+            <div style="display: flex; justify-content: space-between; font-size: 0.85rem;">
+              <span style="color: var(--text-secondary);">Burstiness:</span>
+              <strong id="tester-score-burst">0%</strong>
+            </div>
+            <div style="display: flex; justify-content: space-between; font-size: 0.85rem;">
+              <span style="color: var(--text-secondary);">AI Words:</span>
+              <strong id="tester-warnings-count">0</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">⚠️ AI-Overused Phrases</div>
+        <ul id="tester-warnings-list" style="font-size: 0.8rem; color: var(--text-secondary); padding-left: 1.25rem; display: flex; flex-direction: column; gap: 0.5rem;">
+          <li>No scan run yet.</li>
+        </ul>
+      </div>
+    </aside>
+  </main>
+
+  <script type="module" src="/main.js"></script>
+</body>
+</html>

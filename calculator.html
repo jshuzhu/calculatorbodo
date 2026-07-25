@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AeroCalc // Premium Glassmorphic Web Calculator</title>
+  <!-- Google Fonts: Inter & Outfit -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <!-- Lucide Icons via CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link rel="stylesheet" href="/calculator.css">
+</head>
+<body>
+
+  <div class="background-decorations">
+    <div class="circle circle-1"></div>
+    <div class="circle circle-2"></div>
+    <div class="circle circle-3"></div>
+  </div>
+
+  <div class="app-container">
+    <header class="app-header">
+      <div class="logo">
+        <i data-lucide="calculator" class="logo-icon"></i>
+        <span>AeroCalc</span>
+      </div>
+      <nav class="nav-tabs">
+        <button id="btn-calc-tab" class="tab-btn active">
+          <i data-lucide="calculator"></i> Kalkulator
+        </button>
+        <button id="btn-conv-tab" class="tab-btn">
+          <i data-lucide="refresh-cw"></i> Konverter
+        </button>
+      </nav>
+    </header>
+
+    <main class="main-content">
+      <!-- Calculator View -->
+      <div id="view-calculator" class="view-panel active">
+        <div class="calculator-grid">
+          
+          <!-- Left side: The main calculator -->
+          <div class="calc-card glass">
+            <!-- Screen Display -->
+            <div class="display-screen">
+              <div id="calc-expression" class="expression"></div>
+              <div id="calc-output" class="output">0</div>
+            </div>
+
+            <!-- Scientific Mode Switcher -->
+            <div class="mode-bar">
+              <span class="mode-label">Mode Ilmiah (Scientific)</span>
+              <label class="switch">
+                <input type="checkbox" id="toggle-scientific">
+                <span class="slider round"></span>
+              </label>
+            </div>
+
+            <!-- Keypad Panel -->
+            <div class="keypad-container">
+              <!-- Scientific keys (Hidden by default, shown when scientific is toggled) -->
+              <div id="scientific-keys" class="scientific-keys hidden">
+                <button class="btn btn-sci" data-val="sin">sin</button>
+                <button class="btn btn-sci" data-val="cos">cos</button>
+                <button class="btn btn-sci" data-val="tan">tan</button>
+                <button class="btn btn-sci" data-val="log">log</button>
+                <button class="btn btn-sci" data-val="ln">ln</button>
+                <button class="btn btn-sci" data-val="pi">π</button>
+                <button class="btn btn-sci" data-val="e">e</button>
+                <button class="btn btn-sci" data-val="^">xʸ</button>
+                <button class="btn btn-sci" data-val="sqrt">√</button>
+                <button class="btn btn-sci" data-val="!">x!</button>
+              </div>
+
+              <!-- Standard keys -->
+              <div class="standard-keys">
+                <button class="btn btn-action" id="btn-clear" data-val="C">AC</button>
+                <button class="btn btn-action" id="btn-backspace" data-val="backspace"><i data-lucide="delete"></i></button>
+                <button class="btn btn-action" data-val="%">%</button>
+                <button class="btn btn-op" data-val="/">÷</button>
+
+                <button class="btn btn-num" data-val="7">7</button>
+                <button class="btn btn-num" data-val="8">8</button>
+                <button class="btn btn-num" data-val="9">9</button>
+                <button class="btn btn-op" data-val="*">×</button>
+
+                <button class="btn btn-num" data-val="4">4</button>
+                <button class="btn btn-num" data-val="5">5</button>
+                <button class="btn btn-num" data-val="6">6</button>
+                <button class="btn btn-op" data-val="-">−</button>
+
+                <button class="btn btn-num" data-val="1">1</button>
+                <button class="btn btn-num" data-val="2">2</button>
+                <button class="btn btn-num" data-val="3">3</button>
+                <button class="btn btn-op" data-val="+">+</button>
+
+                <button class="btn btn-num btn-double" data-val="0">0</button>
+                <button class="btn btn-num" data-val=".">.</button>
+                <button class="btn btn-equal" id="btn-equals" data-val="=">=</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right side: History Panel -->
+          <div class="history-card glass">
+            <div class="history-header">
+              <h3>Riwayat</h3>
+              <button id="btn-clear-history" class="icon-btn" title="Bersihkan Riwayat">
+                <i data-lucide="trash-2"></i>
+              </button>
+            </div>
+            <div id="history-list" class="history-list">
+              <div class="no-history">Belum ada riwayat</div>
+            </div>
+          </div>
+          
+        </div>
+      </div>
+
+      <!-- Converter View -->
+      <div id="view-converter" class="view-panel">
+        <div class="converter-card glass">
+          <div class="converter-header">
+            <h2>Konverter Unit</h2>
+            <p>Pilih tipe unit dan masukkan nilai untuk konversi instan</p>
+          </div>
+
+          <div class="converter-selector-group">
+            <label for="converter-type">Kategori Konversi</label>
+            <select id="converter-type" class="custom-select">
+              <option value="length">Panjang (m, km, cm, mm, mil, yard, inci)</option>
+              <option value="weight">Berat (kg, g, mg, pon, ons)</option>
+              <option value="temperature">Suhu (Celsius, Fahrenheit, Kelvin, Reamur)</option>
+            </select>
+          </div>
+
+          <div class="converter-grid">
+            <div class="converter-input-box">
+              <label for="conv-from-value">Dari</label>
+              <input type="number" id="conv-from-value" value="1" placeholder="Masukkan nilai">
+              <select id="conv-from-unit" class="custom-select"></select>
+            </div>
+
+            <div class="converter-swap-icon">
+              <button id="btn-swap-converter" class="icon-btn btn-swap">
+                <i data-lucide="arrow-left-right"></i>
+              </button>
+            </div>
+
+            <div class="converter-input-box">
+              <label for="conv-to-value">Ke</label>
+              <input type="number" id="conv-to-value" readonly placeholder="Hasil">
+              <select id="conv-to-unit" class="custom-select"></select>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <footer class="app-footer">
+      <p>&copy; 2026 AeroCalc // Dibuat dengan presisi tinggi dan desain modern.</p>
+    </footer>
+  </div>
+
+  <script src="/calculator.js" type="module"></script>
+  <script>
+    // Initialize Lucide Icons
+    lucide.createIcons();
+  </script>
+</body>
+</html>
